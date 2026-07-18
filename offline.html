@@ -1,1 +1,44 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AISDS Offline</title><style>body{font-family:system-ui;padding:28px;background:#f4f6fb;color:#182133}.box{max-width:680px;margin:auto;background:white;padding:24px;border-radius:16px}</style><div class="box"><h1>AISDS 离线模式</h1><p>当前页面尚未缓存。请恢复网络并重新打开一次AISDS，然后再离线使用。</p><p>AISDS Offline Mode: This page has not been cached yet. Reconnect once and reopen AISDS.</p></div></html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AISDS Offline</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f4f6fb; color: #182133; padding: 28px; margin: 0; box-sizing: border-box; display: flex; justify-content: center; }
+        .box { max-width: 680px; width: 100%; background: white; padding: 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        h1 { font-size: 24px; margin-top: 0; margin-bottom: 16px; font-weight: bold; }
+        .alert-text { font-size: 15px; line-height: 1.6; margin-bottom: 24px; color: #333; }
+        .divider { border: none; border-top: 1px solid #e5e5ea; margin: 20px 0; }
+        h2 { font-size: 18px; color: #1d1d1f; margin-top: 0; margin-bottom: 16px; font-weight: 600; }
+        .flow-list { list-style: none; padding: 0; margin: 0; }
+        .flow-item { font-size: 15px; color: #1d1d1f; padding: 10px 0; display: flex; align-items: center; border-bottom: 1px solid #f2f2f7; }
+        .flow-item:last-child { border-bottom: none; }
+        .arrow { color: #0071e3; margin-right: 12px; font-weight: bold; font-shrink: 0; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h1>AISDS 离线模式</h1>
+    <div class="alert-text">
+        当前页面尚未缓存。请恢复网络并重新打开一次AISDS，然后再离线使用。<br>
+        <span style="color: #666; font-size: 14px;">AISDS Offline Mode: This page has not been cached yet. Reconnect once and reopen AISDS.</span>
+    </div>
+
+    <hr class="divider">
+
+    <h2>初次使用流程</h2>
+    <ul class="flow-list">
+        <li class="flow-item"><span class="arrow">→</span> Safari打开网址</li>
+        <li class="flow-item"><span class="arrow">→</span> 执行“iPad运行时”平台审计</li>
+        <li class="flow-item"><span class="arrow">→</span> 刷新一次</li>
+        <li class="flow-item"><span class="arrow">→</span> 添加到主屏幕</li>
+        <li class="flow-item"><span class="arrow">→</span> 从AISDS图标启动</li>
+        <li class="flow-item"><span class="arrow">→</span> 测试离线打开</li>
+        <li class="flow-item"><span class="arrow">→</span> 导出JSON备份</li>
+    </ul>
+</div>
+
+</body>
+</html>
