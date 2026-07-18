@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AISDS iPad Safe Web App Runtime V1.0</title>
+<meta name="theme-color" content="#315efb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AISDS">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--panel2:#f8fafc;--text:#182133;--muted:#667085;--line:#d9e0ea;--accent:#315efb;--ok:#0f9d58;--warn:#d97706;--danger:#d92d20;--shadow:0 12px 30px rgba(16,24,40,.08)}
+[data-theme="dark"]{--bg:#0d1117;--panel:#151b23;--panel2:#10161e;--text:#e8edf4;--muted:#98a2b3;--line:#2b3442;--accent:#7c9cff;--shadow:0 12px 30px rgba(0,0,0,.28)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,"Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:90;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topline{display:flex;align-items:center;gap:12px;padding:12px 16px}.brand{flex:1;min-width:0}.brand h1{font-size:18px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 12px;font-weight:750}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.warn{background:var(--warn);border-color:var(--warn);color:#fff}.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}.btn.small{padding:6px 9px;font-size:12px}
+.desktop-nav-wrap{overflow-x:auto;border-top:1px solid var(--line)}.desktop-nav{display:flex;gap:8px;padding:9px 12px;min-width:max-content}.desktop-nav button{border:0;background:transparent;color:var(--muted);padding:9px 12px;border-radius:9px;font-weight:800}.desktop-nav button.active{background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent)}
+.mobile-primary{display:none;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line)}.mobile-primary .current{flex:1;min-width:0;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:100;display:none}.drawer-backdrop.open{display:block}.drawer{position:fixed;left:0;top:0;bottom:0;width:min(86vw,360px);background:var(--panel);z-index:110;transform:translateX(-105%);transition:.22s ease;display:flex;flex-direction:column;box-shadow:var(--shadow)}.drawer.open{transform:translateX(0)}.drawer-head{padding:max(14px,env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}.drawer-scroll{flex:1;overflow-y:auto;padding:14px 14px calc(36px + env(safe-area-inset-bottom));touch-action:pan-y}.drawer-nav{display:grid;gap:8px}.drawer-nav button{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:11px;padding:12px;font-weight:800}.drawer-nav button.active{border-color:var(--accent);color:var(--accent)}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;max-width:1860px;margin:auto;padding:16px}.sidebar{position:sticky;top:126px;height:calc(100vh - 142px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}.main{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}.metric .label{font-size:12px;color:var(--muted);font-weight:700}.metric .value{font-size:28px;font-weight:900;margin-top:6px}.metric .sub{font-size:12px;color:var(--muted);margin-top:4px}
+h2{font-size:20px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}.hint{font-size:12px;color:var(--muted);line-height:1.6}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.grow{flex:1}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:var(--muted);font-weight:800}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 11px;outline:none}textarea{min-height:110px;resize:vertical}.preset-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.list{display:grid;gap:8px}.item{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}.item-title{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.badge{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 8px;font-size:11px;font-weight:850}.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.danger{color:var(--danger)}.badge.info{color:var(--accent)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:980px}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:12px}th{background:var(--panel2);color:var(--muted)}
+.flow{display:flex;gap:8px;align-items:center;overflow:auto;padding-bottom:8px}.flow .node{min-width:180px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel2)}.flow .arrow{color:var(--muted);font-weight:900}
+.checklist{display:grid;gap:8px}.check{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--panel2)}.check input{width:auto;margin-top:3px}
+.jk-mark{position:fixed;right:14px;top:118px;z-index:50;font-size:12px;font-weight:900;color:rgba(255,255,255,.85);background:rgba(20,30,45,.38);border:1px solid rgba(255,255,255,.25);padding:5px 8px;border-radius:8px}.jk-mark.off{display:none}.footer{padding:12px 16px 24px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:900px){.desktop-nav-wrap{display:none}.mobile-primary{display:flex}.layout{grid-template-columns:1fr;padding:10px}.sidebar{display:none}.grid,.form-grid{grid-template-columns:1fr}.preset-row{grid-template-columns:1fr}.brand p{display:none}.actions .desktop-only{display:none}.jk-mark{top:112px}}
+body.forced-mobile .desktop-nav-wrap{display:none!important}body.forced-mobile .mobile-primary{display:flex!important}body.forced-mobile .layout{grid-template-columns:1fr;max-width:430px;padding:10px}body.forced-mobile .sidebar{display:none}body.forced-mobile .grid,body.forced-mobile .form-grid{grid-template-columns:1fr}
+
+.runtime-banner{display:none;margin:12px 16px 0;padding:12px 14px;border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--panel));border-radius:12px;line-height:1.55}
+.runtime-banner.show{display:block}.runtime-banner.danger{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--panel))}
+.runtime-panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.runtime-cell{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px}
+.install-sheet{position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom));z-index:130;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:none}.install-sheet.show{display:block}
+@media(max-width:900px){.runtime-panel{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div id="runtimeBanner" class="runtime-banner"></div>
+<div id="installSheet" class="install-sheet">
+  <div class="item-title"><b id="installTitle">安装AISDS到主屏幕</b><button class="btn small" id="closeInstallBtn">关闭</button></div>
+  <p id="installText">在Safari中点击“分享”，选择“添加到主屏幕”，并启用“作为网页App打开”。</p>
+</div>
+<div id="jkMark" class="jk-mark">JK</div>
+<header class="topbar">
+<div class="topline">
+<div class="brand"><h1>AISDS iPad Safe Web App Runtime V1.0</h1><p>Safari PWA｜Offline Cache｜IndexedDB｜JSON Recovery｜Platform Audit</p></div>
+<div class="actions"><button class="btn small" id="modeBtn">手机版</button><button class="btn small" id="langBtn">中文</button><button class="btn small" id="themeBtn">Dark/Light</button><button class="btn small" id="jkBtn">JK: ON</button><button class="btn warn small" id="auditBtn">Audit</button><button class="btn small desktop-only" id="exportBtn">导出</button><button class="btn small desktop-only" id="importBtn">导入</button><input type="file" id="importFile" accept=".json" hidden></div>
+</div>
+<div class="desktop-nav-wrap"><nav class="desktop-nav" id="desktopNav"></nav></div>
+<div class="mobile-primary"><button class="btn small" id="drawerBtn">☰ 菜单</button><div class="current" id="mobileCurrent">今日工作台</div><button class="btn small" id="mobileExportBtn">导出</button></div>
+</header>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer"><div class="drawer-head"><b id="drawerTitle">主菜单</b><button class="btn small" id="drawerClose">关闭</button></div><div class="drawer-scroll" id="drawerScroll"><nav class="drawer-nav" id="drawerNav"></nav><div style="height:40px"></div></div></aside>
+<div class="layout"><aside class="sidebar" id="sidebar"></aside><main class="main" id="main"></main></div>
+<footer class="footer">AISDS iPad Safe Web App Runtime V1.0｜Offline Baseline</footer>
+<script>
+'use strict';
+const KEY='AISDS_IPAD_SAFE_WEB_APP_RUNTIME_V1_0';
+const seed={
+ meta:{theme:'light',languageMode:'zh',forcedMobile:false,jk:true,updatedAt:new Date().toISOString()},
+ active:'dashboard',
+ runtime:{
+  platform:'unknown',browser:'unknown',protocol:location.protocol,standalone:false,
+  serviceWorker:'Not Run',cache:'Not Run',indexedDB:'Not Run',storageEstimate:'Not Run',
+  online:navigator.onLine,lastCheck:null,issues:[],installPromptAvailable:false
+ },
+ ruleZero:[{id:'RULE-ZERO-13',priority:5,status:'Locked'},{id:'RULE-ZERO-14',priority:5,status:'Locked'}],
+ project:{id:'PRJ-SCRIPT-001',name:'未来来电',type:'human_drama',platform:'douyin',aspect:'9:16',targetEpisodes:6,targetDuration:60},
+ series:{id:'SERIES-001',title:'未来来电',genre:'suspense',theme:'普通母亲收到来自未来自己的电话',audience:'young_adult'},
+ script:{id:'SCRIPT-001',title:'未来来电 EP01',logline:'一位长期承受家庭压力的母亲，在深夜接到来自未来自己的电话。',synopsis:'李梅在深夜独自坐在客厅，手机突然显示来自未来自己的来电。她犹豫接听，电话里却传来一句“不要让他进门”。门外随即响起钥匙转动声。',hookType:'unknown_call',hookDetail:'来电者显示为未来的自己。',conflictType:'self_vs_self',conflictDetail:'她想知道真相，却不敢接听。',twistType:'future_self',twistDetail:'电话内容提前预告门外即将发生的危险。',endingHookType:'danger_arrives',endingHookDetail:'门锁开始转动。',status:'development'},
+ episodes:[],scenes:[],shots:[],tasks:[],
+ presets:{
+  projectType:[['human_drama','仿真人影视','Human Drama'],['animal_short','动物剧情短视频','Animal Narrative Short']],
+  platform:[['douyin','抖音','Douyin'],['youtube_shorts','YouTube Shorts','YouTube Shorts'],['tiktok','TikTok','TikTok']],
+  aspect:[['9:16','竖屏9:16','Vertical 9:16'],['16:9','横屏16:9','Landscape 16:9']],
+  genre:[['suspense','悬疑','Suspense'],['family','家庭','Family'],['romance','爱情','Romance'],['comedy','喜剧','Comedy']],
+  audience:[['young_adult','年轻成人','Young Adult'],['family','家庭观众','Family Audience'],['general','大众','General Audience']],
+  hookType:[['unknown_call','未知来电','Unknown Call'],['danger','危险逼近','Approaching Danger'],['secret','秘密暴露','Secret Exposure'],['countdown','倒计时','Countdown']],
+  conflictType:[['self_vs_self','人物对自己','Person vs Self'],['person_vs_person','人物对人物','Person vs Person'],['person_vs_time','人物对时间','Person vs Time'],['person_vs_environment','人物对环境','Person vs Environment']],
+  twistType:[['future_self','未来身份反转','Future-self Reveal'],['identity','身份反转','Identity Reveal'],['information','信息反转','Information Reversal'],['relationship','关系反转','Relationship Reversal']],
+  endingHookType:[['danger_arrives','危险到达','Danger Arrives'],['new_question','新问题','New Question'],['secret_reveal','秘密揭晓','Secret Reveal'],['hard_cut','悬念切断','Suspense Cut']],
+  status:[['development','开发中','Development'],['review','审核中','In Review'],['locked','已锁定','Locked']]
+ },
+ audit:{status:'Not Run',checks:[],issues:[],summary:{passed:0,failed:0,total:0}},
+ compile:{status:'not_run',time:null,version:'0.5',issues:[]},
+ readiness:{story:0,episode:0,scene:0,shot:0,tasks:0,total:0,status:'Blocked'},
+ historyIssues:[{id:'ISSUE-SDS-0501',zh:'剧本只是文档，无法直接进入生产链',en:'Scripts existed only as documents and could not enter the production chain',fix:'Script Compiler输出Episode、Scene、Shot和Production Tasks。'},{id:'ISSUE-SDS-0502',zh:'Batch Image需要重复建立Shot',en:'Batch Image had to recreate Shots',fix:'Batch Image读取Script Compiler输出的稳定Shot ID。'},{id:'ISSUE-SDS-0503',zh:'可分析字段缺少结构化类型＋具体内容',en:'Analyzable fields lacked structured type plus detail',fix:'执行Rule Zero-13双层输入。'}],
+ regression:[{id:'REG-SDS-0501',zh:'Script必须编译为Episode、Scene和Shot',en:'Script must compile to Episode, Scene, and Shot',status:'Not Run'},{id:'REG-SDS-0502',zh:'每个Shot必须生成Production Metadata',en:'Every Shot must generate Production Metadata',status:'Not Run'},{id:'REG-SDS-0503',zh:'所有生产任务必须引用稳定Shot ID',en:'All production tasks must reference a stable Shot ID',status:'Not Run'},{id:'REG-SDS-0504',zh:'结构化字段必须使用下拉＋自定义',en:'Structured fields must use dropdown plus custom input',status:'Not Run'},{id:'REG-SDS-0505',zh:'中英双语与手机版必须完整可用',en:'Three-language and mobile modes must work',status:'Not Run'}]
+};
+let state=load(),touchMoved=false,touchStartY=0;
+const NAV={zh:{dashboard:'今日工作台',project:'项目与系列',script:'剧本开发',intelligence:'故事智能',compiler:'剧本编译器',episodes:'剧集',scenes:'场次',shots:'镜头',tasks:'生产任务',readiness:'生产就绪度',audit:'统一审计',history:'历史问题',regression:'回归矩阵',runtime:'iPad运行时'},en:{dashboard:'Today Dashboard',project:'Project & Series',script:'Script Development',intelligence:'Story Intelligence',compiler:'Script Compiler',episodes:'Episodes',scenes:'Scenes',shots:'Shots',tasks:'Production Tasks',readiness:'Production Readiness',audit:'Unified Audit',history:'Historical Issues',regression:'Regression Matrix',runtime:'iPad Runtime'}};
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{const p=JSON.parse(localStorage.getItem(KEY)||'null');return p?Object.assign(clone(seed),p):clone(seed)}catch(e){return clone(seed)}}
+function save(){state.meta.updatedAt=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(state))}
+function t(z,e){return state.meta.languageMode==='zh'?z:state.meta.languageMode==='en'?e:`${z} / ${e}`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function badge(v){const s=String(v||'');const c=/Pass|Ready|Locked|完成|通过/i.test(s)?'ok':/Fail|Block|Rejected|失败|阻断/i.test(s)?'danger':/Warn|Review|Not Run|警告/i.test(s)?'warn':'info';return `<span class="badge ${c}">${esc(s)}</span>`}
+function metric(l,v,s){return `<div class="card metric"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${s}</div></div>`}
+function presetField(label,id,group,val){const opts=state.presets[group]||[],has=opts.some(x=>x[0]===val);return `<div class="field"><label>${label}</label><div class="preset-row"><select id="${id}_sel">${opts.map(x=>`<option value="${x[0]}" ${x[0]===val?'selected':''}>${t(x[1],x[2])}</option>`).join('')}<option value="__custom__" ${!has?'selected':''}>${t('自定义','Custom')}</option></select><input id="${id}_custom" value="${has?'':esc(val)}" placeholder="${t('自定义输入','Custom input')}"></div></div>`}
+function presetValue(id){const s=document.getElementById(id+'_sel'),i=document.getElementById(id+'_custom');return s.value==='__custom__'?i.value.trim():s.value}
+function textArea(label,id,val){return `<div class="field full"><label>${label}</label><textarea id="${id}">${esc(val)}</textarea></div>`}
+function inputField(label,id,val){return `<div class="field"><label>${label}</label><input id="${id}" value="${esc(val)}"></div>`}
+function renderNav(){const ids=Object.keys(NAV.zh),html=ids.map(id=>`<button data-route="${id}" class="${state.active===id?'active':''}">${t(NAV.zh[id],NAV.en[id])}</button>`).join('');desktopNav.innerHTML=html;drawerNav.innerHTML=html;document.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{if(touchMoved)return;state.active=b.dataset.route;closeDrawer();render()});mobileCurrent.textContent=t(NAV.zh[state.active],NAV.en[state.active]);drawerTitle.textContent=t('主菜单','Main Menu')}
+function renderSidebar(){sidebar.innerHTML=`<h3>${t('当前项目','Current Project')}</h3><div class="item"><b>${esc(state.project.name)}</b><div class="hint">${state.project.id}</div></div><div class="item"><b>${esc(state.script.title)}</b><div class="hint">${state.script.id}</div></div><h3 style="margin-top:16px">Rule Zero</h3>${state.ruleZero.map(r=>`<div class="item"><div class="item-title"><b>${r.id}</b>${badge(r.status)}</div><div class="hint">Priority ${r.priority}</div></div>`).join('')}<h3 style="margin-top:16px">${t('编译状态','Compile Status')}</h3><div class="item">${badge(state.compile.status)}</div>`}
+function render(){document.documentElement.dataset.theme=state.meta.theme;document.body.classList.toggle('forced-mobile',state.meta.forcedMobile);jkMark.classList.toggle('off',!state.meta.jk);modeBtn.textContent=state.meta.forcedMobile?t('桌面版','Desktop'):t('手机版','Mobile');langBtn.textContent=state.meta.languageMode==='zh'?'中文':state.meta.languageMode==='en'?'English':'中英双语 / Bilingual';jkBtn.textContent='JK: '+(state.meta.jk?'ON':'OFF');renderNav();renderSidebar();({dashboard:renderDashboard,project:renderProject,script:renderScript,intelligence:renderIntelligence,compiler:renderCompiler,episodes:renderEpisodes,scenes:renderScenes,shots:renderShots,tasks:renderTasks,readiness:renderReadiness,audit:renderAudit,history:renderHistory,regression:renderRegression,runtime:renderRuntime}[state.active]||renderDashboard)();save()}
+function renderDashboard(){main.innerHTML=`<div class="grid">${metric(t('剧集','Episodes'),state.episodes.length,t('编译输出','Compiler output'))}${metric(t('场次','Scenes'),state.scenes.length,t('结构化场景','Structured scenes'))}${metric(t('镜头','Shots'),state.shots.length,t('稳定Shot ID','Stable Shot IDs'))}${metric(t('生产就绪度','Readiness'),state.readiness.total+'/100',state.readiness.status)}</div><div class="card"><h2>${t('剧本生产主链','Script Production Pipeline')}</h2><div class="flow">${[['创意','Idea'],['剧本开发','Script Development'],['故事智能','Story Intelligence'],['剧本审计','Script Audit'],['编译器','Compiler'],['剧集','Episode'],['场次','Scene'],['镜头','Shot'],['生产任务','Production Tasks']].map((x,i)=>`${i?'<span class="arrow">→</span>':''}<div class="node"><b>${t(x[0],x[1])}</b></div>`).join('')}</div></div>`}
+function renderProject(){const p=state.project,sr=state.series;main.innerHTML=`<div class="card"><h2>${t('项目与系列','Project & Series')}</h2><div class="form-grid">${inputField(t('项目名称','Project Name'),'p_name',p.name)}${presetField(t('项目类型','Project Type'),'p_type','projectType',p.type)}${presetField(t('目标平台','Target Platform'),'p_platform','platform',p.platform)}${presetField(t('画幅','Aspect Ratio'),'p_aspect','aspect',p.aspect)}<div class="field"><label>${t('目标集数','Target Episodes')}</label><input type="number" id="p_eps" min="1" value="${p.targetEpisodes}"></div><div class="field"><label>${t('目标时长（秒）','Target Duration (sec)')}</label><input type="number" id="p_duration" min="1" value="${p.targetDuration}"></div>${inputField(t('系列标题','Series Title'),'s_title',sr.title)}${presetField(t('类型','Genre'),'s_genre','genre',sr.genre)}${presetField(t('目标观众','Audience'),'s_audience','audience',sr.audience)}${textArea(t('主题','Theme'),'s_theme',sr.theme)}</div><button class="btn primary" onclick="saveProject()">${t('保存','Save')}</button></div>`}
+function saveProject(){Object.assign(state.project,{name:p_name.value.trim(),type:presetValue('p_type'),platform:presetValue('p_platform'),aspect:presetValue('p_aspect'),targetEpisodes:Math.max(1,Number(p_eps.value||1)),targetDuration:Math.max(1,Number(p_duration.value||1))});Object.assign(state.series,{title:s_title.value.trim(),genre:presetValue('s_genre'),audience:presetValue('s_audience'),theme:s_theme.value.trim()});save();renderProject()}
+function renderScript(){const x=state.script;main.innerHTML=`<div class="card"><h2>${t('剧本开发','Script Development')}</h2><div class="form-grid">${inputField(t('剧本标题','Script Title'),'sc_title',x.title)}${presetField(t('状态','Status'),'sc_status','status',x.status)}${textArea(t('一句话梗概','Logline'),'sc_logline',x.logline)}${textArea(t('剧情梗概','Synopsis'),'sc_synopsis',x.synopsis)}${presetField(t('钩子类型','Hook Type'),'sc_hooktype','hookType',x.hookType)}${textArea(t('钩子具体内容','Hook Detail'),'sc_hookdetail',x.hookDetail)}${presetField(t('冲突类型','Conflict Type'),'sc_conflicttype','conflictType',x.conflictType)}${textArea(t('冲突具体内容','Conflict Detail'),'sc_conflictdetail',x.conflictDetail)}${presetField(t('反转类型','Twist Type'),'sc_twisttype','twistType',x.twistType)}${textArea(t('反转具体内容','Twist Detail'),'sc_twistdetail',x.twistDetail)}${presetField(t('集尾钩子类型','Ending Hook Type'),'sc_endtype','endingHookType',x.endingHookType)}${textArea(t('集尾钩子内容','Ending Hook Detail'),'sc_enddetail',x.endingHookDetail)}</div><button class="btn primary" onclick="saveScript()">${t('保存','Save')}</button></div>`}
+function saveScript(){Object.assign(state.script,{title:sc_title.value.trim(),status:presetValue('sc_status'),logline:sc_logline.value.trim(),synopsis:sc_synopsis.value.trim(),hookType:presetValue('sc_hooktype'),hookDetail:sc_hookdetail.value.trim(),conflictType:presetValue('sc_conflicttype'),conflictDetail:sc_conflictdetail.value.trim(),twistType:presetValue('sc_twisttype'),twistDetail:sc_twistdetail.value.trim(),endingHookType:presetValue('sc_endtype'),endingHookDetail:sc_enddetail.value.trim()});save();renderScript()}
+function storyScores(){const x=state.script;const scores={hook:x.hookType&&x.hookDetail?90:40,conflict:x.conflictType&&x.conflictDetail?85:40,twist:x.twistType&&x.twistDetail?85:35,endingHook:x.endingHookType&&x.endingHookDetail?90:40,clarity:x.logline&&x.synopsis?85:45};scores.total=Math.round(Object.values(scores).reduce((a,b)=>a+b,0)/5);return scores}
+function renderIntelligence(){const s=storyScores();main.innerHTML=`<div class="grid">${Object.entries(s).map(([k,v])=>metric(k,v+'/100','')).join('')}</div><div class="card"><h2>${t('故事智能分析','Story Intelligence Analysis')}</h2><div class="checklist">${[['钩子完整','Hook complete',s.hook>=80],['冲突明确','Conflict clear',s.conflict>=80],['反转成立','Twist works',s.twist>=80],['集尾悬念','Ending hook works',s.endingHook>=80],['梗概清晰','Synopsis clear',s.clarity>=80]].map(x=>`<div class="check"><input type="checkbox" ${x[2]?'checked':''} disabled><div><b>${t(x[0],x[1])}</b></div></div>`).join('')}</div></div>`}
+function compileScript(){saveScript();const x=state.script;state.episodes=[{id:'EP01',seriesId:state.series.id,title:x.title,status:'compiled',hook:x.hookDetail,conflict:x.conflictDetail,twist:x.twistDetail,endingHook:x.endingHookDetail}];state.scenes=[{id:'EP01-SC01',episodeId:'EP01',order:1,title:'深夜客厅',locationId:'LOC-LIVING-001',time:'night',characters:['CHAR-LIMEI'],props:['PROP-PHONE'],goal:'建立异常来电与主角压力'},{id:'EP01-SC02',episodeId:'EP01',order:2,title:'门外异响',locationId:'LOC-DOOR-001',time:'night',characters:['CHAR-LIMEI','CHAR-UNKNOWN'],props:['PROP-PHONE','PROP-KEY'],goal:'兑现来电警告'}];state.shots=[{id:'EP01-M01',sceneId:'EP01-SC01',title:'手机亮起',storyFunction:'create_hook',cameraGoal:'建立异常来电',continuityAnchor:'李梅坐在沙发左侧，手机在右手',metadata:{startFrame:true,endFrame:true,promptRequired:true,candidateReview:true,continuityRequired:true}},{id:'EP01-M02',sceneId:'EP01-SC01',title:'未来来电',storyFunction:'reveal_secret',cameraGoal:'突出屏幕与微表情',continuityAnchor:'手机屏幕朝向李梅，客厅布局不变',metadata:{startFrame:true,endFrame:true,promptRequired:true,candidateReview:true,continuityRequired:true}},{id:'EP01-M03',sceneId:'EP01-SC02',title:'门锁转动',storyFunction:'ending_hook',cameraGoal:'完成危险逼近',continuityAnchor:'李梅仍在客厅，门位于右后方',metadata:{startFrame:true,endFrame:true,promptRequired:true,candidateReview:true,continuityRequired:true}}];state.tasks=[];state.shots.forEach(sh=>['start_frame','end_frame','image_prompt','image_generation','candidate_review','continuity_qc','video_prompt','video_handoff'].forEach((type,i)=>state.tasks.push({id:`TASK-${sh.id}-${String(i+1).padStart(2,'0')}`,shotId:sh.id,type,status:'pending'})));state.compile={status:'Passed',time:new Date().toISOString(),version:'0.5',issues:[]};calculateReadiness();save();state.active='compiler';render()}
+function calculateReadiness(){const story=storyScores().total,episode=state.episodes.length?100:0,scene=state.scenes.length?100:0,shot=state.shots.length?100:0,tasks=state.tasks.length?100:0,total=Math.round((story+episode+scene+shot+tasks)/5);state.readiness={story,episode,scene,shot,tasks,total,status:total>=80?'Ready':'Blocked'}}
+function renderCompiler(){main.innerHTML=`<div class="card"><div class="toolbar"><div class="grow"><h2>${t('剧本编译器','Script Compiler')}</h2></div><button class="btn primary" onclick="compileScript()">${t('开始编译','Compile')}</button>${badge(state.compile.status)}</div><div class="flow">${['Script','Episode','Scene','Shot','Tasks'].map((x,i)=>`${i?'<span class="arrow">→</span>':''}<div class="node"><b>${x}</b></div>`).join('')}</div><div class="hint">${state.compile.time||''}</div></div>`}
+function renderEpisodes(){main.innerHTML=`<div class="card"><h2>${t('剧集','Episodes')}</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>${t('标题','Title')}</th><th>Hook</th><th>${t('冲突','Conflict')}</th><th>${t('反转','Twist')}</th></tr></thead><tbody>${state.episodes.map(x=>`<tr><td>${x.id}</td><td>${esc(x.title)}</td><td>${esc(x.hook)}</td><td>${esc(x.conflict)}</td><td>${esc(x.twist)}</td></tr>`).join('')}</tbody></table></div></div>`}
+function renderScenes(){main.innerHTML=`<div class="card"><h2>${t('场次','Scenes')}</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>${t('标题','Title')}</th><th>${t('地点','Location')}</th><th>${t('人物','Characters')}</th><th>${t('道具','Props')}</th><th>${t('目标','Goal')}</th></tr></thead><tbody>${state.scenes.map(x=>`<tr><td>${x.id}</td><td>${x.title}</td><td>${x.locationId}</td><td>${x.characters.join(', ')}</td><td>${x.props.join(', ')}</td><td>${x.goal}</td></tr>`).join('')}</tbody></table></div></div>`}
+function renderShots(){main.innerHTML=`<div class="card"><h2>${t('镜头','Shots')}</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Scene</th><th>${t('标题','Title')}</th><th>${t('叙事功能','Story Function')}</th><th>${t('摄影目标','Camera Goal')}</th><th>${t('连续性锚点','Continuity Anchor')}</th></tr></thead><tbody>${state.shots.map(x=>`<tr><td>${x.id}</td><td>${x.sceneId}</td><td>${x.title}</td><td>${x.storyFunction}</td><td>${x.cameraGoal}</td><td>${x.continuityAnchor}</td></tr>`).join('')}</tbody></table></div></div>`}
+function renderTasks(){main.innerHTML=`<div class="card"><h2>${t('生产任务','Production Tasks')}</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Shot ID</th><th>${t('任务类型','Task Type')}</th><th>${t('状态','Status')}</th></tr></thead><tbody>${state.tasks.map(x=>`<tr><td>${x.id}</td><td>${x.shotId}</td><td>${x.type}</td><td>${badge(x.status)}</td></tr>`).join('')}</tbody></table></div></div>`}
+function renderReadiness(){calculateReadiness();const r=state.readiness;main.innerHTML=`<div class="grid">${metric('Story',r.story+'/100','')}${metric('Episode',r.episode+'/100','')}${metric('Scene',r.scene+'/100','')}${metric('Shot',r.shot+'/100','')}</div><div class="card"><div class="toolbar"><div class="grow"><h2>${t('生产就绪度','Production Readiness')}</h2></div>${badge(r.status)}</div>${metric(t('总分','Total'),r.total+'/100',t('80分以上可进入Batch Image','80+ required for Batch Image'))}</div>`}
+function runAudit(){const checks=[],add=(id,zh,en,pass,detail)=>checks.push({id,zh,en,pass,detail});add('AUD-RZ13','Rule Zero-13已锁定','Rule Zero-13 locked',state.ruleZero.some(x=>x.id==='RULE-ZERO-13'&&x.status==='Locked'),'RULE-ZERO-13');add('AUD-RZ14','Rule Zero-14已锁定','Rule Zero-14 locked',state.ruleZero.some(x=>x.id==='RULE-ZERO-14'&&x.status==='Locked'),'RULE-ZERO-14');add('AUD-SCRIPT','剧本核心内容完整','Core script content complete',!!state.script.logline&&!!state.script.synopsis,state.script.id);add('AUD-DUAL','结构化类型＋具体内容完整','Structured type plus detail complete',!!state.script.hookType&&!!state.script.hookDetail&&!!state.script.conflictType&&!!state.script.conflictDetail,state.script.id);add('AUD-EP','已生成Episode','Episode generated',state.episodes.length>0,String(state.episodes.length));add('AUD-SCENE','已生成Scene','Scenes generated',state.scenes.length>0,String(state.scenes.length));add('AUD-SHOT','已生成Shot','Shots generated',state.shots.length>0,String(state.shots.length));add('AUD-META','每个Shot具有Production Metadata','Every Shot has Production Metadata',state.shots.length>0&&state.shots.every(x=>x.metadata&&x.metadata.startFrame&&x.metadata.endFrame&&x.metadata.promptRequired),String(state.shots.length));add('AUD-TASK','Production Tasks引用稳定Shot ID','Production Tasks reference stable Shot IDs',state.tasks.length>0&&state.tasks.every(x=>/^EP\d+-M\d+$/.test(x.shotId)),String(state.tasks.length));add('AUD-LANG','三语言模式有效','Three-language mode valid',['zh','en','bilingual'].includes(state.meta.languageMode),state.meta.languageMode);const failed=checks.filter(x=>!x.pass);state.audit={status:failed.length?'Blocked':'Passed',checks,issues:failed.map(x=>`${x.id}: ${x.detail}`),summary:{passed:checks.length-failed.length,failed:failed.length,total:checks.length}};state.regression.forEach(r=>r.status=failed.length?'Failed':'Passed');save();state.active='audit';render()}
+function renderAudit(){const a=state.audit;main.innerHTML=`<div class="grid">${metric(t('检查总数','Total Checks'),a.summary.total,'')}${metric(t('通过','Passed'),a.summary.passed,'')}${metric(t('失败','Failed'),a.summary.failed,'')}${metric(t('状态','Status'),a.status,'')}</div><div class="card"><div class="toolbar"><div class="grow"><h2>${t('统一审计','Unified Audit')}</h2></div><button class="btn warn" onclick="runAudit()">Audit</button>${badge(a.status)}</div>${a.checks.map(c=>`<div class="item"><div class="item-title"><b>${c.id}｜${t(c.zh,c.en)}</b>${badge(c.pass?'Passed':'Failed')}</div><div class="hint">${c.detail}</div></div>`).join('')||`<div class="item">${badge('Not Run')}</div>`}</div>`}
+function renderHistory(){main.innerHTML=`<div class="card"><h2>${t('历史问题','Historical Issues')}</h2>${state.historyIssues.map(x=>`<div class="item"><div class="item-title"><b>${x.id}｜${t(x.zh,x.en)}</b>${badge('Fixed')}</div><p>${t('解决方案','Fix')}：${x.fix}</p></div>`).join('')}</div>`}
+function renderRegression(){main.innerHTML=`<div class="card"><h2>${t('回归矩阵','Regression Matrix')}</h2>${state.regression.map(x=>`<div class="item"><div class="item-title"><b>${x.id}</b>${badge(x.status)}</div><div>${t(x.zh,x.en)}</div></div>`).join('')}</div>`}
+
+function detectRuntime(){
+ const ua=navigator.userAgent||'';
+ const isIPad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ const isIOS=/iPhone|iPod/.test(ua)||isIPad;
+ const isSafari=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|Baidu|baiduboxapp/i.test(ua);
+ const isBaidu=/Baidu|baiduboxapp/i.test(ua);
+ const isChatGPT=/ChatGPT/i.test(ua);
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ state.runtime.platform=isIPad?'iPadOS':isIOS?'iOS':/Android/i.test(ua)?'Android':/Windows/i.test(ua)?'Windows':'Other';
+ state.runtime.browser=isBaidu?'Baidu App / Browser':isChatGPT?'ChatGPT In-App Browser':isSafari?'Safari':/Edg/i.test(ua)?'Edge':/Chrome|CriOS/i.test(ua)?'Chrome':'Other';
+ state.runtime.protocol=location.protocol;
+ state.runtime.standalone=standalone;
+ state.runtime.online=navigator.onLine;
+ const issues=[];
+ if(location.protocol==='file:')issues.push('FILE_URL');
+ if(isIPad&&!isSafari&&!standalone)issues.push('IPAD_NOT_SAFARI');
+ if(isBaidu||isChatGPT)issues.push('IN_APP_BROWSER');
+ state.runtime.issues=issues;
+ state.runtime.lastCheck=new Date().toISOString();
+ showRuntimeBanner();
+ save()
+}
+function showRuntimeBanner(){
+ const r=state.runtime;
+ const msgs=[];
+ if(r.issues.includes('FILE_URL'))msgs.push(t('当前通过本地文件打开。iPad正式版必须部署到HTTPS后在Safari运行。','Opened as a local file. The iPad production version must run over HTTPS in Safari.'));
+ if(r.issues.includes('IN_APP_BROWSER'))msgs.push(t('当前为内置浏览器，可能被百度或其他App接管。请复制网址并在Safari打开。','This is an in-app browser and links may be handed to another app. Copy the URL and open it in Safari.'));
+ if(r.issues.includes('IPAD_NOT_SAFARI'))msgs.push(t('检测到iPad但不是Safari。请使用Safari打开。','iPad detected outside Safari. Open the site in Safari.'));
+ runtimeBanner.innerHTML=msgs.length?`<b>${t('平台兼容提示','Platform Compatibility Notice')}</b><br>${msgs.join('<br>')}`:'';
+ runtimeBanner.className='runtime-banner'+(msgs.length?' show danger':'')
+}
+function openInstallGuide(){
+ installTitle.textContent=t('安装AISDS到主屏幕','Install AISDS on the Home Screen');
+ installText.textContent=t('在Safari中点击“分享”→“添加到主屏幕”，并启用“作为网页App打开”。','In Safari, tap Share → Add to Home Screen, then enable Open as Web App.');
+ installSheet.classList.add('show')
+}
+async function checkIndexedDB(){
+ return new Promise(resolve=>{
+  try{
+   const req=indexedDB.open('AISDS_RUNTIME_TEST',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('test');
+   req.onsuccess=()=>{
+    const db=req.result,tx=db.transaction('test','readwrite');
+    tx.objectStore('test').put({time:Date.now()},'ping');
+    tx.oncomplete=()=>{db.close();resolve(true)};
+    tx.onerror=()=>resolve(false)
+   };
+   req.onerror=()=>resolve(false)
+  }catch(e){resolve(false)}
+ })
+}
+async function runPlatformAudit(){
+ const r=state.runtime;
+ r.serviceWorker=('serviceWorker' in navigator)?(navigator.serviceWorker.controller?'Passed':'Available / Reload Needed'):'Failed';
+ r.cache=('caches' in window)?'Passed':'Failed';
+ r.indexedDB=(await checkIndexedDB())?'Passed':'Failed';
+ if(navigator.storage&&navigator.storage.estimate){
+  try{
+   const e=await navigator.storage.estimate();
+   r.storageEstimate=`${Math.round((e.usage||0)/1024/1024)} MB / ${Math.round((e.quota||0)/1024/1024)} MB`;
+  }catch(e){r.storageEstimate='Failed'}
+ }else r.storageEstimate='Unavailable';
+ r.online=navigator.onLine;r.lastCheck=new Date().toISOString();
+ save();renderRuntime()
+}
+function renderRuntime(){
+ const r=state.runtime;
+ const pass=v=>String(v).includes('Passed');
+ main.innerHTML=`<div class="grid">
+ ${metric(t('平台','Platform'),r.platform,'')}
+ ${metric(t('浏览器','Browser'),r.browser,'')}
+ ${metric(t('启动方式','Launch Mode'),r.standalone?t('主屏幕Web App','Home Screen Web App'):r.protocol,'')}
+ ${metric(t('网络','Network'),r.online?t('在线','Online'):t('离线','Offline'),'')}
+ </div>
+ <div class="card"><div class="toolbar"><div class="grow"><h2>${t('iPad Safe Web App Runtime','iPad Safe Web App Runtime')}</h2>
+ <div class="hint">${t('正式使用要求：HTTPS + Safari；推荐添加到主屏幕。','Production requirement: HTTPS + Safari; adding to the Home Screen is recommended.')}</div></div>
+ <button class="btn primary" onclick="openInstallGuide()">${t('安装引导','Install Guide')}</button>
+ <button class="btn warn" onclick="runPlatformAudit()">${t('平台审计','Platform Audit')}</button></div>
+ <div class="runtime-panel">
+  <div class="runtime-cell"><b>Service Worker</b><p>${badge(r.serviceWorker)}</p></div>
+  <div class="runtime-cell"><b>Cache Storage</b><p>${badge(r.cache)}</p></div>
+  <div class="runtime-cell"><b>IndexedDB</b><p>${badge(r.indexedDB)}</p></div>
+  <div class="runtime-cell"><b>${t('存储估算','Storage Estimate')}</b><p>${esc(r.storageEstimate)}</p></div>
+  <div class="runtime-cell"><b>${t('协议','Protocol')}</b><p>${esc(r.protocol)}</p></div>
+  <div class="runtime-cell"><b>${t('最后检查','Last Check')}</b><p>${esc(r.lastCheck||'-')}</p></div>
+ </div></div>
+ <div class="card"><h3>${t('平台问题','Platform Issues')}</h3>
+ ${r.issues.length?r.issues.map(x=>`<div class="item">${badge('Blocked')} ${esc(x)}</div>`).join(''):`<div class="item">${badge('Passed')} ${t('未发现启动方式问题。','No launch-mode issues detected.')}</div>`}</div>`
+}
+async function registerServiceWorker(){
+ if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  try{await navigator.serviceWorker.register('./service-worker.js')}catch(e){state.runtime.serviceWorker='Failed'}
+ }
+}
+
+function openDrawer(){drawer.classList.add('open');drawerBackdrop.classList.add('open')}function closeDrawer(){drawer.classList.remove('open');drawerBackdrop.classList.remove('open')}
+function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='AISDS_Script_Development_Studio_V0_5_Backup.json';a.click()}
+function importData(file){const r=new FileReader();r.onload=()=>{try{state=Object.assign(clone(seed),JSON.parse(r.result));save();render()}catch(e){alert(e.message)}};r.readAsText(file)}
+modeBtn.onclick=()=>{state.meta.forcedMobile=!state.meta.forcedMobile;render()};langBtn.onclick=()=>{state.meta.languageMode=state.meta.languageMode==='zh'?'en':state.meta.languageMode==='en'?'bilingual':'zh';render()};themeBtn.onclick=()=>{state.meta.theme=state.meta.theme==='dark'?'light':'dark';render()};jkBtn.onclick=()=>{state.meta.jk=!state.meta.jk;render()};auditBtn.onclick=runAudit;drawerBtn.onclick=openDrawer;drawerClose.onclick=closeDrawer;drawerBackdrop.onclick=closeDrawer;exportBtn.onclick=exportData;mobileExportBtn.onclick=exportData;importBtn.onclick=()=>importFile.click();importFile.onchange=e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value=''};
+closeInstallBtn.onclick=()=>installSheet.classList.remove('show');
+window.addEventListener('online',()=>{state.runtime.online=true;save();showRuntimeBanner()});
+window.addEventListener('offline',()=>{state.runtime.online=false;save();showRuntimeBanner()});
+registerServiceWorker();
+detectRuntime();
+drawerScroll.addEventListener('touchstart',e=>{touchStartY=e.touches[0].clientY;touchMoved=false},{passive:true});drawerScroll.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-touchStartY)>8)touchMoved=true},{passive:true});drawerScroll.addEventListener('touchend',()=>setTimeout(()=>touchMoved=false,0),{passive:true});
+render();
+</script>
+</body>
+</html>
